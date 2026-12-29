@@ -40,6 +40,9 @@ function createWindow() {
   });
 }
 app.whenReady().then(() => {
+  const { session } = require('electron');
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => callback(permission === 'media'));
+
   ipcMain.handle('apex:save-key', (_event, key) => {
     if (typeof key !== 'string' || !key.trim()) throw new Error('Invalid API key');
     if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure storage unavailable');
@@ -51,7 +54,7 @@ app.whenReady().then(() => {
   ipcMain.handle('apex:ask-ai', async (_event, payload) => {
     const key = getApiKey();
     if (!key) throw new Error('API_KEY_MISSING');
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
